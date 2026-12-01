@@ -192,16 +192,20 @@ cite { font-style: normal; }
   transform: scale(1.04);
   transition: transform 8s ease-out;
 }
-/* 아래쪽 넘기기 막대가 사진 위에서도 보이도록 바닥만 살짝 어둡게 */
+/* 아래쪽 버튼과 로고가 사진 위에서도 잘 보이도록 바닥만 살짝 어둡게 */
 .hero-slide.is-photo::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .38));
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .42));
 }
 .hero-slide.is-active img { transform: scale(1); }
-/* 사진이 나올 때는 글씨와 그림을 잠시 감춘다 */
-.hero-inner, .hero-mark { transition: opacity .7s ease, visibility .7s; }
-.hero.on-photo .hero-inner, .hero.on-photo .hero-mark { opacity: 0 !important; visibility: hidden; }
-.hero-dots-wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.4vw, 36px); }
+/* 사진이 나올 때는 큰 글씨와 그림만 잠시 감추고, 예배시간·오시는 길 버튼은 그대로 둔다 */
+.hero-church, .hero-title, .hero-verse, .hero-mark { transition: opacity .7s ease, visibility .7s; }
+.hero.on-photo .hero-church, .hero.on-photo .hero-title, .hero.on-photo .hero-verse, .hero.on-photo .hero-mark { opacity: 0 !important; visibility: hidden; }
+.hero.on-photo .btn-ghost { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .85); }
+.hero-dots-wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.4vw, 36px); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* 사진 오른쪽 아래 구석의 하얀 교회 로고 */
+.hero-logo { height: clamp(28px, 2.6vw, 38px); width: auto; opacity: 0; transition: opacity .7s ease; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .35)); pointer-events: none; }
+.hero.on-photo .hero-logo { opacity: .95; }
 .hero-dots { display: flex; gap: 8px; }
 .hero-dot { width: 36px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
 .hero-dot span { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .45); overflow: hidden; position: relative; }
@@ -221,6 +225,9 @@ cite { font-style: normal; }
     filter: blur(22px) brightness(.62) saturate(1.1);
   }
   .hero-slide.is-photo img { top: 15%; height: 64%; }
+  .hero-dots { gap: 6px; }
+  .hero-dot { width: 26px; }
+  .hero-logo { height: 24px; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* 움직임 줄이기 설정: 확대 효과는 끄고 부드럽게 바뀌기만 한다 */

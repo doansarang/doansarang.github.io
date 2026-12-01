@@ -536,7 +536,7 @@ def build_home():
   <div class="wrap hero-inner">
     <p class="hero-church">대한예수교장로회 도안사랑교회</p>
     <h1 class="hero-title"><span>온 맘 다해 하나님을 사랑하고</span> <span>이웃을 사랑하는 교회</span></h1>
-    <p class="hero-verse">“네 마음을 다하고 목숨을 다하고 뜻을 다하고 힘을 다하여 주 너의 하나님을 사랑하라” “네 이웃을 네 자신과 같이 사랑하라” <cite>마가복음 12:30~31</cite></p>
+    <p class="hero-verse">“네 마음을 다하고 목숨을 다하고 뜻을 다하고 힘을 다하여 주 너의 하나님을 사랑하라, 네 이웃을 네 자신과 같이 사랑하라” <cite>마가복음 12:30~31</cite></p>
     <p class="hero-actions"><a class="btn btn-light" href="#worship">예배시간 보기</a><a class="btn btn-ghost" href="#visit">오시는 길</a></p>
   </div>
   <img class="hero-mark" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true">
@@ -732,7 +732,7 @@ def build_home_en():
   <div class="wrap hero-inner">
     <p class="hero-church">Doan Sarang Church in Daejeon, Korea</p>
     <h1 class="hero-title"><span>Loving God with all our hearts,</span> <span>loving our neighbors as ourselves</span></h1>
-    <p class="hero-verse">“Love the Lord your God with all your heart, with all your soul, with all your mind, and with all your strength.” “Love your neighbor as yourself.” <cite>Mark 12:30–31</cite></p>
+    <p class="hero-verse">“Love the Lord your God with all your heart, with all your soul, with all your mind, and with all your strength, and love your neighbor as yourself.” <cite>Mark 12:30–31</cite></p>
     <p class="hero-actions"><a class="btn btn-light" href="#worship">Worship Times</a><a class="btn btn-ghost" href="#visit">Directions</a></p>
   </div>
   <img class="hero-mark" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true">

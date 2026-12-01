@@ -432,7 +432,7 @@ def build_home():
         labels = ["교회 소개 화면"] + [s["alt"] or f"사진 {k + 1}" for k, s in enumerate(slides)]
         dots = ('<div class="wrap hero-dots-wrap"><div class="hero-dots" role="group" aria-label="첫 화면 넘기기">'
                 + "".join(f'<button type="button" class="hero-dot" aria-label="{esc(l)}"><span></span></button>' for l in labels)
-                + '</div><img class="hero-logo" src="/assets/img/site/logo-white.png" alt="" aria-hidden="true" width="532" height="134"></div>')
+                + '</div><img class="hero-logo" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true" width="848" height="800"></div>')
     body = f"""<section class="hero{' has-slides' if slides else ''}">
   <div class="hero-slides"><div class="hero-slide is-plain is-active"></div>{photo}</div>
   <div class="wrap hero-inner">

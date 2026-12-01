@@ -203,8 +203,8 @@ cite { font-style: normal; }
 .hero.on-photo .hero-church, .hero.on-photo .hero-title, .hero.on-photo .hero-verse, .hero.on-photo .hero-mark { opacity: 0 !important; visibility: hidden; }
 .hero.on-photo .btn-ghost { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .85); }
 .hero-dots-wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.4vw, 36px); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-/* 사진 오른쪽 아래 구석의 하얀 교회 로고 */
-.hero-logo { height: clamp(28px, 2.6vw, 38px); width: auto; opacity: 0; transition: opacity .7s ease; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .35)); pointer-events: none; }
+/* 사진 오른쪽 아래 구석의 하얀 교회 그림(로고에서 글자를 뺀 것) */
+.hero-logo { height: clamp(30px, 2.8vw, 40px); width: auto; opacity: 0; transition: opacity .7s ease; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .35)); pointer-events: none; }
 .hero.on-photo .hero-logo { opacity: .95; }
 .hero-dots { display: flex; gap: 8px; }
 .hero-dot { width: 36px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
@@ -227,7 +227,7 @@ cite { font-style: normal; }
   .hero-slide.is-photo img { top: 15%; height: 64%; }
   .hero-dots { gap: 6px; }
   .hero-dot { width: 26px; }
-  .hero-logo { height: 24px; flex: none; }
+  .hero-logo { height: 28px; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* 움직임 줄이기 설정: 확대 효과는 끄고 부드럽게 바뀌기만 한다 */

@@ -180,6 +180,48 @@ cite { font-style: normal; }
   pointer-events: none;
 }
 
+/* 대문 슬라이드: 빨간 화면과 교회 사진이 번갈아 나온다 (_content/hero.yml) */
+.hero-slides { position: absolute; inset: 0; z-index: -2; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+.hero-slide.is-active { opacity: 1; }
+.hero-slide.is-plain { background: var(--blood); }
+.hero-slide.is-photo { background: var(--blood); }
+.hero-slide.is-photo img {
+  position: absolute; top: 0; right: 0; width: 64%; height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+  transform: scale(1.04);
+  transition: transform 8s ease-out;
+}
+.hero-slide.is-photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(125, 7, 25, .55) 30%, rgba(125, 7, 25, .12) 100%);
+}
+.hero-slide.is-active img { transform: scale(1); }
+.hero-mark { transition: opacity .8s ease; }
+.hero.on-photo .hero-mark { opacity: 0 !important; }
+.hero.on-photo .hero-inner { text-shadow: 0 1px 18px rgba(60, 0, 10, .35); }
+.hero-dots-wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.4vw, 36px); }
+.hero-dots { display: flex; gap: 8px; }
+.hero-dot { width: 36px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+.hero-dot span { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; position: relative; }
+.hero-dot span::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
+.hero-dot.is-active span::after { transform: scaleX(1); }
+.hero.is-playing .hero-dot.is-active span::after { animation: dotfill var(--hero-interval, 6s) linear both; }
+.hero.is-paused .hero-dot.is-active span::after { animation-play-state: paused; }
+.hero-dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 3px; }
+@keyframes dotfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hero.has-slides .hero-inner { padding-bottom: clamp(84px, 11vw, 140px); }
+@media (max-width: 768px) {
+  .hero-slide.is-photo img { width: 100%; -webkit-mask-image: none; mask-image: none; }
+  .hero-slide.is-photo::after { background: rgba(125, 7, 25, .74); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide, .hero-slide.is-photo img, .hero-mark { transition: none; }
+  .hero-slide.is-photo img { transform: none; }
+}
+
 /* 첫 화면에서 한 번만 차례로 나타나는 움직임 */
 @media (prefers-reduced-motion: no-preference) {
   .hero-church, .hero-title span, .hero-verse, .hero-actions { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }

@@ -142,6 +142,24 @@ DATA["story"] = load_story()
 DATA["events"] = load_events()
 
 
+def load_hero():
+    path = os.path.join(ROOT, "_content", "hero.yml")
+    if not os.path.exists(path):
+        return []
+    d = yaml.safe_load(open(path, encoding="utf-8")) or {}
+    pos = {"left": "0%", "center": "50%", "right": "100%", "왼쪽": "0%", "가운데": "50%", "오른쪽": "100%"}
+    out = []
+    for s in d.get("slides") or []:
+        img = (_imgs(s.get("image")) or [None])[0]
+        if img:
+            out.append({"image": resized(img, "large"), "alt": s.get("alt") or "",
+                        "x": pos.get(str(s.get("position") or "center"), "50%")})
+    return out
+
+
+DATA["hero"] = load_hero()
+
+
 def _ver(rel):
     # 파일 내용이 바뀌면 주소 뒤 ?v= 값도 바뀌어서, 방문자 브라우저가 예전 파일을 재사용하지 않는다.
     with open(os.path.join(ROOT, rel), "rb") as fh:
@@ -399,7 +417,19 @@ def build_home():
                      for v in DATA["home_videos"])
     latest = "".join(card(p) for p in DATA["posts"][:4])
 
-    body = f"""<section class="hero">
+    slides = DATA["hero"]
+    photo = "".join(
+        f'<div class="hero-slide is-photo" aria-hidden="true"><img src="{esc(s["image"])}" alt="" '
+        f'style="object-position:{s["x"]} 50%" loading="{"eager" if k == 0 else "lazy"}"></div>'
+        for k, s in enumerate(slides))
+    dots = ""
+    if slides:
+        labels = ["교회 소개 화면"] + [s["alt"] or f"사진 {k + 1}" for k, s in enumerate(slides)]
+        dots = ('<div class="wrap hero-dots-wrap"><div class="hero-dots" role="group" aria-label="첫 화면 넘기기">'
+                + "".join(f'<button type="button" class="hero-dot" aria-label="{esc(l)}"><span></span></button>' for l in labels)
+                + "</div></div>")
+    body = f"""<section class="hero{' has-slides' if slides else ''}">
+  <div class="hero-slides"><div class="hero-slide is-plain is-active"></div>{photo}</div>
   <div class="wrap hero-inner">
     <p class="hero-church">대한예수교장로회 도안사랑교회</p>
     <h1 class="hero-title"><span>온 맘 다해 하나님을 사랑하고</span> <span>이웃을 사랑하는 교회</span></h1>
@@ -407,6 +437,7 @@ def build_home():
     <p class="hero-actions"><a class="btn btn-light" href="#worship">예배시간 보기</a><a class="btn btn-ghost" href="#visit">오시는 길</a></p>
   </div>
   <img class="hero-mark" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true">
+  {dots}
 </section>
 
 {event_block()}<section class="worship" id="worship" aria-labelledby="worship-title">

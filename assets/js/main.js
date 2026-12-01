@@ -14,6 +14,46 @@
     btn.addEventListener('click', function () { btn.parentElement.classList.toggle('open'); });
   });
 
+  // 대문 슬라이드 (빨간 화면과 교회 사진)
+  var hero = document.querySelector('.hero.has-slides');
+  if (hero) {
+    var slides = hero.querySelectorAll('.hero-slide');
+    var dots = hero.querySelectorAll('.hero-dot');
+    var cur = 0, timer = null, INTERVAL = 6000;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    hero.style.setProperty('--hero-interval', INTERVAL / 1000 + 's');
+    var go = function (n) {
+      cur = (n + slides.length) % slides.length;
+      for (var k = 0; k < slides.length; k++) {
+        slides[k].classList.toggle('is-active', k === cur);
+        if (dots[k]) { dots[k].classList.toggle('is-active', k === cur); dots[k].setAttribute('aria-pressed', k === cur ? 'true' : 'false'); }
+      }
+      hero.classList.toggle('on-photo', cur > 0);
+      if (dots[cur]) { var s = dots[cur].firstChild; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
+    };
+    var stop = function () { clearInterval(timer); timer = null; hero.classList.remove('is-playing'); };
+    var play = function () {
+      if (still || timer) return;
+      hero.classList.add('is-playing');
+      timer = setInterval(function () { go(cur + 1); }, INTERVAL);
+    };
+    Array.prototype.forEach.call(dots, function (d, k) {
+      d.addEventListener('click', function () { stop(); go(k); play(); });
+    });
+    hero.addEventListener('mouseenter', function () { hero.classList.add('is-paused'); stop(); });
+    hero.addEventListener('mouseleave', function () { hero.classList.remove('is-paused'); play(); });
+    hero.addEventListener('focusin', function () { stop(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
+    var x0 = null;
+    hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    hero.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) { stop(); go(cur + (dx < 0 ? 1 : -1)); play(); }
+    }, { passive: true });
+    go(0); play();
+  }
+
   // 대문 행사: 행사 날이 지나면 숨기고, 남은 날을 표시 (한국 시간 기준)
   var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
   Array.prototype.forEach.call(document.querySelectorAll('.event[data-date]'), function (ev) {

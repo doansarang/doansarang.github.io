@@ -1,0 +1,17 @@
+# 대문 첫 화면에 빨간 화면과 번갈아 나오는 사진
+slides:
+  - image: /assets/img/home/hero-church-front.jpg
+    alt: 도안사랑교회 건물과 십자가 탑
+    position: center
+  - image: /assets/img/home/hero-church-street.jpg
+    alt: 길 건너에서 본 도안사랑교회 전경
+    position: center
+  - image: /assets/img/home/hero-sanctuary.jpg
+    alt: 도안사랑교회 예배당 내부
+    position: center
+  - image: /assets/img/home/hero-sign.jpg
+    alt: 도안사랑교회 건물의 간판
+    position: left
+  - image: /assets/img/home/hero-flowers.jpg
+    alt: 교회 마당에 핀 노란 꽃
+    position: center

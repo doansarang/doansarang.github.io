@@ -136,3 +136,26 @@ content:
       - name: link
         label: 안내 글 주소 (선택, 예 /story/20261124-101600/)
         type: string
+
+  - name: hero
+    label: 대문 사진
+    type: file
+    path: _content/hero.yml
+    format: yaml
+    fields:
+      - name: slides
+        label: 사진 (빨간 첫 화면 다음에 차례로 나옵니다)
+        type: object
+        list: true
+        fields:
+          - name: image
+            label: 사진 (가로로 긴 사진이 좋습니다)
+            type: image
+            required: true
+          - name: alt
+            label: 사진 설명 (예 교회 정면)
+            type: string
+          - name: position
+            label: 사진에서 꼭 보여야 할 쪽 (left, center, right 중 하나)
+            type: string
+            default: center

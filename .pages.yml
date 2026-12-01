@@ -139,6 +139,21 @@ content:
       - name: snow
         label: 포스터 위에 눈 내리기
         type: boolean
+      - name: title_en
+        label: 영어 제목 (적으면 영어 대문에도 나옵니다. 예 Joy to the World!)
+        type: string
+      - name: label_en
+        label: 영어 행사 종류 (예 Christmas Service)
+        type: string
+      - name: lead_en
+        label: 영어 소개 (선택)
+        type: text
+      - name: when_en
+        label: 영어 일시 (예 Friday, December 25, 11:00 AM)
+        type: string
+      - name: place_en
+        label: 영어 장소 (예 Main Sanctuary, Doan Sarang Church)
+        type: string
 
   - name: hero
     label: 대문 사진
@@ -157,6 +172,9 @@ content:
             required: true
           - name: alt
             label: 사진 설명 (예 교회 정면)
+            type: string
+          - name: alt_en
+            label: 영어 사진 설명 (선택, 예 The church building)
             type: string
           - name: position
             label: 사진에서 꼭 보여야 할 쪽 (left, center, right 중 하나, 위아래는 top, bottom을 덧붙임)

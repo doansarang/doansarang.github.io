@@ -137,6 +137,14 @@ cite { font-style: normal; }
 .main-menu .dropdown a:hover { color: var(--blood); background: var(--blush); }
 
 .m-menu-btn, .m-menu, .m-dim { display: none; }
+/* 언어 바꾸기 (EN / 한국어) */
+.lang-switch {
+  flex: none; margin-left: 18px; padding: 5px 12px; border: 1px solid var(--rose-line); border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--blood); letter-spacing: .02em;
+  transition: background .2s ease, border-color .2s ease;
+}
+.lang-switch:hover { background: var(--blush); border-color: var(--blood); }
+.en-note { margin-top: 18px; color: var(--stone); font-size: 15px; }
 
 /* ---------- 대문: 첫 화면 ---------- */
 .hero {
@@ -496,7 +504,7 @@ cite { font-style: normal; }
 .footer-inner { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 32px; padding-top: 52px; padding-bottom: 36px; }
 .footer-name { font-family: var(--serif); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 2px; }
 .footer-info div { display: flex; gap: 14px; padding: 3px 0; }
-.footer-info dt { min-width: 44px; color: #ffb3bf; font-weight: 600; }
+.footer-info dt { min-width: 44px; color: #ffb3bf; font-weight: 600; white-space: nowrap; }
 .footer-info a:hover { color: #fff; }
 .footer-menu ul { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .footer-menu a:hover { color: #fff; }
@@ -519,6 +527,7 @@ cite { font-style: normal; }
   .wrap { padding-left: 20px; padding-right: 20px; }
   .logo img { width: 136px; }
   .main-menu { display: none; }
+  .lang-switch { margin: 0 6px 0 0; padding: 5px 11px; }
 
   .m-menu-btn {
     display: flex;

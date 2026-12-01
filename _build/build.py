@@ -98,6 +98,8 @@ def load_events():
                     "lead": d.get("lead") or "", "date": _iso(d.get("date")), "when": d.get("when") or "",
                     "place": d.get("place") or "", "poster": poster, "link": d.get("link") or "",
                     "snow": bool(d.get("snow")),
+                    # 영어 페이지용 (title_en이 있어야 영어 대문에 나온다)
+                    "en": {k: d.get(k + "_en") or "" for k in ("label", "title", "lead", "when", "place")},
                     "people": [(x.get("role", ""), x.get("name", "")) for x in (d.get("people") or []) if x]})
     return sorted(out, key=lambda e: e["date"])
 
@@ -162,7 +164,8 @@ def load_hero():
             # phone: 휴대폰(세로 화면)에서 가운데로 올 지점. left/center/right 또는 0~100% 숫자. 비우면 position과 같다
             ph = str(s.get("phone") or "").strip()
             mx = ph if ph.endswith("%") else xs.get(ph, x)
-            out.append({"image": resized(img, "large"), "alt": s.get("alt") or "", "x": f"{x} {y}", "mx": mx})
+            out.append({"image": resized(img, "large"), "alt": s.get("alt") or "", "alt_en": s.get("alt_en") or "",
+                        "x": f"{x} {y}", "mx": mx})
     return out
 
 
@@ -206,6 +209,45 @@ WORSHIP = [
     ("새벽예배", "05:00", "토요일 제외"),
 ]
 
+# ---------------------------------------------------------------- 영어 페이지 (/en/)
+# 소개 페이지만 영어로 만든다. 앨범과 사랑이야기 글은 한국어 원문으로 연결한다.
+MENU_EN = [
+    ("About", "/en/welcome/", [("Welcome", "/en/welcome/"), ("Vision", "/en/vision/"),
+                              ("Worship Times", "/en/churchtime/"), ("Directions", "/en/directions/")]),
+    ("Sermons", SERMON_URL, [("Sermon Videos (Korean)", SERMON_URL), ("J Anna Broadcast (Korean)", JANNA_URL)]),
+    ("Missions", "/en/missionization/", [("Mission Fields", "/en/missionization/"), ("Mission Album (Korean)", "/album/")]),
+]
+SECTION_OF_EN = {"/en/welcome/": 0, "/en/vision/": 0, "/en/churchtime/": 0, "/en/directions/": 0, "/en/missionization/": 2}
+SUBNAV_EN = {0: MENU_EN[0][2], 2: MENU_EN[2][2]}
+PAGES_EN = [
+    {"path": "/en/welcome/", "src": "welcome", "title": "Welcome", "heading": "Welcome",
+     "desc": "A welcome from Rev. Jongok Anna Kim, Senior Pastor of Doan Sarang Church in Daejeon, Korea."},
+    {"path": "/en/vision/", "src": "vision", "title": "Our Vision", "heading": "Our Vision",
+     "desc": "A church that loves God, loves its neighbors, and grows through the Word."},
+    {"path": "/en/churchtime/", "src": "churchtime", "title": "Worship Times", "heading": "Worship Times",
+     "desc": "Sunday 10:50 AM and 1:50 PM, Wednesday 7:30 PM, Friday 8:00 PM, early morning prayer 5:00 AM (except Saturdays)."},
+    {"path": "/en/directions/", "src": "directions", "title": "Directions", "heading": "Directions",
+     "desc": "50, Wonsinheungnam-ro 27beon-gil, Yuseong-gu, Daejeon, Korea. Phone +82-42-471-9904."},
+    {"path": "/en/missionization/", "src": "missionization", "title": "Mission Fields", "heading": "Mission Fields",
+     "tagline": "You are witnesses of these things.<br>Luke 24:48",
+     "desc": "Military, overseas and campus missions of Doan Sarang Church."},
+]
+# 한국어 페이지와 짝이 되는 영어 페이지 (언어 바꾸기 버튼과 검색엔진 안내에 쓴다)
+KO_EN = {"/": "/en/", "/welcome/": "/en/welcome/", "/vision/": "/en/vision/", "/churchtime/": "/en/churchtime/",
+         "/directions/": "/en/directions/", "/missionization/": "/en/missionization/"}
+EN_KO = {v: k for k, v in KO_EN.items()}
+WORSHIP_EN = [
+    ("Sunday Morning", "10:50 AM", ""),
+    ("Sunday Afternoon", "1:50 PM", ""),
+    ("Wednesday", "7:30 PM", ""),
+    ("Friday", "8:00 PM", ""),
+    ("Early Morning Prayer", "5:00 AM", "Except Saturdays"),
+]
+ADDRESS_EN = "50, Wonsinheungnam-ro 27beon-gil, Yuseong-gu, Daejeon, Republic of Korea"
+TEL_EN, TEL_EN_LINK = "+82-42-471-9904", "+82-42-471-9904"
+GOOGLE_MAP = f"https://www.google.com/maps/search/?api=1&query={MAP_Q}"
+VIDEO_EN = {"xmflJ1om7DU": "Introducing Doan Sarang Church", "cksPQdiHNP8": "Meet Rev. Jongok Anna Kim"}
+
 
 def esc(s):
     return html.escape(s, quote=True)
@@ -217,9 +259,11 @@ def ext(url):
 
 # ---------------------------------------------------------------- 공통 틀
 
-def header(active):
+def header(active, lang="ko", alt=None):
+    en = lang == "en"
+    menu = MENU_EN if en else MENU
     items = []
-    for i, (name, url, subs) in enumerate(MENU):
+    for i, (name, url, subs) in enumerate(menu):
         cls = ["has-sub"] if subs else []
         if active == i:
             cls.append("active")
@@ -231,29 +275,55 @@ def header(active):
         items.append(f'<li class="{" ".join(cls)}"><a class="top" href="{esc(url)}"{ext(url)}{cur}>{esc(name)}</a>{sub_html}</li>')
 
     mitems = []
-    for i, (name, url, subs) in enumerate(MENU):
+    for i, (name, url, subs) in enumerate(menu):
         sub_html = btn = ""
         if subs:
-            btn = '<button class="m-toggle" type="button" aria-label="하위 메뉴 펼치기"></button>'
+            btn = f'<button class="m-toggle" type="button" aria-label="{"Show submenu" if en else "하위 메뉴 펼치기"}"></button>'
             sub_html = "<ul>" + "".join(f'<li><a href="{esc(u)}"{ext(u)}>{esc(n)}</a></li>' for n, u in subs) + "</ul>"
         mitems.append(f'<li class="{"open" if active == i else ""}"><a class="m-top" href="{esc(url)}"{ext(url)}>{esc(name)}</a>{btn}{sub_html}</li>')
 
+    # 언어 바꾸기: 짝이 되는 페이지가 있으면 그 페이지로, 없으면 상대 언어의 대문으로
+    if en:
+        sw = f'<a class="lang-switch" href="{esc(alt or "/")}" lang="ko" hreflang="ko">한국어</a>'
+    else:
+        sw = f'<a class="lang-switch" href="{esc(alt or "/en/")}" lang="en" hreflang="en" aria-label="English">EN</a>'
+    t = (dict(home="/en/", logo_alt="Doan Sarang Church", nav="Main menu", open="Open menu", mnav="Mobile menu",
+              name="Doan Sarang Church", close="Close menu", office="Office", tel=TEL_EN, tel_link=TEL_EN_LINK) if en else
+         dict(home="/", logo_alt="대한예수교장로회 도안사랑교회", nav="주 메뉴", open="메뉴 열기", mnav="모바일 메뉴",
+              name="도안사랑교회", close="메뉴 닫기", office="사무실", tel=F["tel"], tel_link=F["tel_link"]))
     return f"""<header class="site-header">
   <div class="wrap header-inner">
-    <a class="logo" href="/"><img src="/assets/img/site/logo.png" alt="대한예수교장로회 도안사랑교회" width="166" height="42"></a>
-    <nav class="main-menu" aria-label="주 메뉴"><ul>{''.join(items)}</ul></nav>
-    <button class="m-menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a class="logo" href="{t['home']}"><img src="/assets/img/site/logo.png" alt="{t['logo_alt']}" width="166" height="42"></a>
+    <nav class="main-menu" aria-label="{t['nav']}"><ul>{''.join(items)}</ul></nav>
+    {sw}
+    <button class="m-menu-btn" type="button" aria-label="{t['open']}" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </header>
 <div class="m-dim"></div>
-<nav class="m-menu" aria-label="모바일 메뉴">
-  <div class="m-menu-head"><span>도안사랑교회</span><button class="m-close" type="button" aria-label="메뉴 닫기">&times;</button></div>
+<nav class="m-menu" aria-label="{t['mnav']}">
+  <div class="m-menu-head"><span>{t['name']}</span><button class="m-close" type="button" aria-label="{t['close']}">&times;</button></div>
   <ul>{''.join(mitems)}</ul>
-  <p class="m-menu-foot">사무실 <a href="tel:{esc(F['tel_link'])}">{esc(F['tel'])}</a></p>
+  <p class="m-menu-foot">{t['office']} <a href="tel:{esc(t['tel_link'])}">{esc(t['tel'])}</a></p>
 </nav>"""
 
 
-def footer():
+def footer(lang="ko"):
+    if lang == "en":
+        links = "".join(f'<li><a href="{esc(u)}"{ext(u)}>{esc(n)}</a></li>' for n, u, _ in MENU_EN)
+        return f"""<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-church">
+      <p class="footer-name">Doan Sarang Church</p>
+      <p>Presbyterian Church in Korea</p>
+    </div>
+    <dl class="footer-info">
+      <div><dt>Address</dt><dd>{esc(ADDRESS_EN)}</dd></div>
+      <div><dt>Office</dt><dd><a href="tel:{esc(TEL_EN_LINK)}">{esc(TEL_EN)}</a></dd></div>
+    </dl>
+    <nav class="footer-menu" aria-label="Footer menu"><ul>{links}</ul></nav>
+  </div>
+  <div class="wrap copyright">Copyright&copy; {esc(F['year'])} Doan Sarang Church. All rights reserved.</div>
+</footer>"""
     links = "".join(f'<li><a href="{esc(u)}"{ext(u)}>{esc(n)}</a></li>' for n, u, _ in MENU)
     return f"""<footer class="site-footer">
   <div class="wrap footer-inner">
@@ -288,12 +358,26 @@ def old_url_script():
 
 
 def page(path, title, body, active=None, body_class="", description=None, og=None):
-    og_src, og_w, og_h, og_alt = og or ("/assets/img/site/og-logo.jpg", 1200, 630, "도안사랑교회 로고")
-    full_title = f"{title} | 도안사랑교회" if title else "도안사랑교회 | 하나님을 사랑하고 이웃을 사랑하는 교회"
-    desc = description or DATA["description"]
+    en = path.startswith("/en/")
+    lang = "en" if en else "ko"
+    alt = EN_KO.get(path) if en else KO_EN.get(path)
+    og_src, og_w, og_h, og_alt = og or ("/assets/img/site/og-logo.jpg", 1200, 630,
+                                        "Doan Sarang Church logo" if en else "도안사랑교회 로고")
+    if en:
+        full_title = f"{title} | Doan Sarang Church" if title else "Doan Sarang Church | Loving God, Loving Our Neighbors"
+        desc = description or "Doan Sarang Church in Daejeon, Korea. A church that loves God and loves its neighbors."
+    else:
+        full_title = f"{title} | 도안사랑교회" if title else "도안사랑교회 | 하나님을 사랑하고 이웃을 사랑하는 교회"
+        desc = description or DATA["description"]
+    alternates = ""
+    if alt:
+        ko_url, en_url = (alt, path) if en else (path, alt)
+        alternates = (f'<link rel="alternate" hreflang="ko" href="{SITE}{ko_url}">\n'
+                      f'<link rel="alternate" hreflang="en" href="{SITE}{en_url}">\n'
+                      f'<link rel="alternate" hreflang="x-default" href="{SITE}{ko_url}">\n')
     url_path = "/404.html" if path == "/404/" else path
     doc = f"""<!DOCTYPE html>
-<html lang="ko">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -301,7 +385,7 @@ def page(path, title, body, active=None, body_class="", description=None, og=Non
 <meta name="description" content="{esc(desc)}">
 <meta name="theme-color" content="#9e0b22">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="도안사랑교회">
+<meta property="og:site_name" content="{"Doan Sarang Church" if en else "도안사랑교회"}">
 <meta property="og:title" content="{esc(full_title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="{SITE}{og_src}">
@@ -311,7 +395,7 @@ def page(path, title, body, active=None, body_class="", description=None, og=Non
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="{SITE}{url_path}">
 <link rel="canonical" href="{SITE}{url_path}">
-<link rel="icon" href="/assets/img/site/favicon.png">
+{alternates}<link rel="icon" href="/assets/img/site/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/site/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -321,12 +405,12 @@ def page(path, title, body, active=None, body_class="", description=None, og=Non
 {old_url_script() if path in ("/", "/404/") else ""}
 </head>
 <body class="{body_class}">
-<a class="skip" href="#content">본문 바로가기</a>
-{header(active)}
+<a class="skip" href="#content">{"Skip to content" if en else "본문 바로가기"}</a>
+{header(active, lang, alt)}
 <main id="content">
 {body}
 </main>
-{footer()}
+{footer(lang)}
 <script src="/assets/js/main.js?v={JS_V}"></script>
 {ANALYTICS}
 </body>
@@ -347,15 +431,17 @@ def yt(vid, title):
 
 def page_head(title, active, path, lead=""):
     """소개 페이지들 위쪽의 붉은 제목 띠와 하위 탭."""
+    en = path.startswith("/en/")
+    menu, subnav = (MENU_EN, SUBNAV_EN) if en else (MENU, SUBNAV)
     tabs = ""
-    if active in SUBNAV:
-        tabs = '<nav class="subnav" aria-label="하위 메뉴"><ul>' + "".join(
+    if active in subnav:
+        tabs = f'<nav class="subnav" aria-label="{"Section menu" if en else "하위 메뉴"}"><ul>' + "".join(
             f'<li><a href="{esc(u)}"{" aria-current=\"page\"" if u == path else ""}>{esc(n)}</a></li>'
-            for n, u in SUBNAV[active]) + "</ul></nav>"
+            for n, u in subnav[active]) + "</ul></nav>"
     lead_html = f'<p class="page-lead">{lead}</p>' if lead else ""
     return f"""<section class="page-band">
   <div class="wrap">
-    <p class="page-section">{esc(MENU[active][0]) if active is not None else ''}</p>
+    <p class="page-section">{esc(menu[active][0]) if active is not None else ''}</p>
     <h1 class="page-title">{esc(title)}</h1>
     {lead_html}
   </div>
@@ -385,16 +471,22 @@ def card(p):
 
 # ---------------------------------------------------------------- 대문
 
-def event_block():
+def event_block(lang="ko"):
     """content.json의 events 중 아직 지나지 않은 행사를 대문에 보여 준다.
     빌드한 날짜에 이미 지난 행사는 아예 빼고, 올려 둔 뒤 날짜가 지나면 브라우저에서 숨긴다."""
     today = datetime.date.today().isoformat()
     out = []
+    en = lang == "en"
     for ev in DATA.get("events", []):
         if ev["date"] < today:
             continue
+        if en:
+            if not ev["en"]["title"]:
+                continue
+            ev = dict(ev, label=ev["en"]["label"] or "Event", title=ev["en"]["title"], lead=ev["en"]["lead"],
+                      when=ev["en"]["when"], place=ev["en"]["place"], people=[], link="")
         rows = "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in
-                       [("일시", ev["when"]), ("장소", ev["place"])] + list(ev["people"]) if v)
+                       [("When" if en else "일시", ev["when"]), ("Where" if en else "장소", ev["place"])] + list(ev["people"]) if v)
         small = ev["poster"].replace(".jpg", "-720.jpg") if os.path.exists(
             os.path.join(ROOT, ev["poster"].replace(".jpg", "-720.jpg").lstrip("/"))) else resized(ev["poster"], "poster")
         w, h = image_size(small) if Image else (0, 0)
@@ -403,13 +495,13 @@ def event_block():
         lead = f'<p class="event-lead">{esc(ev["lead"])}</p>' if ev["lead"] else ""
         out.append(f"""<section class="event" data-date="{esc(ev['date'])}" aria-labelledby="event-{esc(ev['id'])}">
   <div class="wrap event-inner">
-    <a class="event-poster js-zoom" href="{esc(resized(ev['poster'], 'large'))}"><img src="{esc(small)}" alt="{esc(ev['label'])} 「{esc(ev['title'])}」 포스터"{dims}>{'<canvas class="snow" aria-hidden="true"></canvas>' if ev.get("snow") else ""}</a>
+    <a class="event-poster js-zoom" href="{esc(resized(ev['poster'], 'large'))}"><img src="{esc(small)}" alt="{esc(ev['label'])} 「{esc(ev['title'])}」 {"poster" if en else "포스터"}"{dims}>{'<canvas class="snow" aria-hidden="true"></canvas>' if ev.get("snow") else ""}</a>
     <div class="event-text">
       <p class="event-tags"><span class="event-label">{esc(ev['label'])}</span><span class="event-dday" hidden></span></p>
       <h2 class="event-title" id="event-{esc(ev['id'])}">{esc(ev['title'])}</h2>
       {lead}
       <dl class="event-info">{rows}</dl>
-      <p class="btn-row"><a class="btn btn-red js-zoom" href="{esc(resized(ev['poster'], 'large'))}">포스터 크게 보기</a>{more}</p>
+      <p class="btn-row"><a class="btn btn-red js-zoom" href="{esc(resized(ev['poster'], 'large'))}">{"View poster" if en else "포스터 크게 보기"}</a>{more}</p>
     </div>
   </div>
 </section>
@@ -609,6 +701,127 @@ def build_story():
         og = (share, *(image_size(share) if Image else (0, 0)), x["title"]) if share else None
         page(f"/story/{x['id']}/", x["title"], body, active=3, description=" ".join(x["text"])[:140], og=og)
 
+# ---------------------------------------------------------------- 영어 페이지
+
+def build_home_en():
+    times = "".join(
+        f'<li><span class="w-name">{esc(n)}</span><span class="w-time">{esc(t)}</span>'
+        f'{f"<span class=w-note>{esc(note)}</span>" if note else ""}</li>'
+        for n, t, note in WORSHIP_EN)
+    videos = "".join(
+        f'<figure class="v-item">{yt(v["id"], VIDEO_EN.get(v["id"], v["title"]))}'
+        f'<figcaption>{esc(VIDEO_EN.get(v["id"], v["title"]))}</figcaption></figure>'
+        for v in DATA["home_videos"])
+    latest = "".join(card(p) for p in DATA["posts"][:4])
+
+    slides = DATA["hero"]
+    photo = "".join(
+        f'<div class="hero-slide is-photo" aria-hidden="true"><img src="{esc(s["image"])}" alt="" '
+        f'style="object-position:{s["x"]};--mx:{s["mx"]}" loading="{"eager" if k == 0 else "lazy"}"></div>'
+        for k, s in enumerate(slides))
+    dots = ""
+    if slides:
+        labels = ["Welcome screen"] + [s["alt_en"] or f"Church photo {k + 1}" for k, s in enumerate(slides)]
+        dots = ('<div class="wrap hero-dots-wrap"><div class="hero-dots" role="group" aria-label="Slides">'
+                + "".join(f'<button type="button" class="hero-dot" aria-label="{esc(l)}"><span></span></button>' for l in labels)
+                + '</div><p class="hero-photo-actions"><a class="btn btn-light" href="#worship">Worship Times</a>'
+                + '<a class="btn btn-ghost" href="#visit">Directions</a></p>'
+                + '<img class="hero-logo" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true" width="848" height="800"></div>')
+    body = f"""<section class="hero hero-en{' has-slides' if slides else ''}">
+  <div class="hero-slides"><div class="hero-slide is-plain is-active"></div>{photo}</div>
+  <div class="wrap hero-inner">
+    <p class="hero-church">Doan Sarang Church in Daejeon, Korea</p>
+    <h1 class="hero-title"><span>Loving God with all our hearts,</span> <span>loving our neighbors as ourselves</span></h1>
+    <p class="hero-verse">“Love the Lord your God with all your heart, with all your soul, with all your mind, and with all your strength.” “Love your neighbor as yourself.” <cite>Mark 12:30–31</cite></p>
+    <p class="hero-actions"><a class="btn btn-light" href="#worship">Worship Times</a><a class="btn btn-ghost" href="#visit">Directions</a></p>
+  </div>
+  <img class="hero-mark" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true">
+  {dots}
+</section>
+
+{event_block("en")}<section class="worship" id="worship" aria-labelledby="worship-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-h" id="worship-title">Worship Services</h2>
+      <p class="sec-sub">Everyone is welcome, including first-time visitors. Services are held in Korean.</p>
+    </div>
+    <ul class="w-list">{times}</ul>
+  </div>
+</section>
+
+<section class="welcome" aria-labelledby="welcome-title">
+  <div class="wrap welcome-inner">
+    <figure class="welcome-photo"><img src="/assets/img/sub/pastor.jpg" alt="Rev. Jongok Anna Kim preaching" width="256" height="326" loading="lazy"></figure>
+    <div class="welcome-text">
+      <h2 class="sec-h" id="welcome-title">Welcome to Doan Sarang Church. We are truly glad you are here.</h2>
+      <p>Doan Sarang Church was called and founded to be a church that loves God and loves its neighbors with all its heart. We long to be a community that worships because we love God, serves within His love, and embraces and waits for our neighbors.</p>
+      <p class="welcome-sign"><span>Senior Pastor</span><img src="/assets/img/sub/signature.png" alt="Jongok Anna Kim" width="114" height="56"></p>
+      <a class="text-link" href="/en/welcome/">Read the full welcome</a>
+    </div>
+  </div>
+</section>
+
+<section class="word" aria-labelledby="word-title">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <h2 class="sec-h" id="word-title">Sermons and Videos</h2>
+      <p class="sec-links"><a class="text-link" href="{esc(SERMON_URL)}" target="_blank" rel="noopener">All sermon videos (Korean)</a><a class="text-link" href="{esc(JANNA_URL)}" target="_blank" rel="noopener">J Anna Broadcast</a></p>
+    </div>
+    <div class="v-grid">{videos}</div>
+  </div>
+</section>
+
+<section class="mission" aria-labelledby="mission-title">
+  <div class="wrap mission-inner">
+    <figure class="mission-photo"><img src="/assets/img/sub/mission-home.jpg" alt="Our mission team with villagers at a mission field in Kenya" width="960" height="720" loading="lazy"></figure>
+    <div class="mission-text">
+      <h2 class="sec-h" id="mission-title">Sharing Love to the Ends of the Earth</h2>
+      <p class="mission-verse">“You are witnesses of these things.” <cite>Luke 24:48</cite></p>
+      <dl class="m-groups">
+        <div><dt>Military</dt><dd>Loving People</dd></div>
+        <div><dt>Overseas</dt><dd>Kenya, Rwanda, West Africa</dd></div>
+        <div><dt>Campus</dt><dd>Chungnam National University, KAIST, Mokwon University</dd></div>
+      </dl>
+      <a class="text-link" href="/en/missionization/">Learn about our mission fields</a>
+    </div>
+  </div>
+</section>
+
+<section class="latest" aria-labelledby="latest-title">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <h2 class="sec-h" id="latest-title">Mission and Outreach Album</h2>
+      <p class="sec-links"><a class="text-link" href="/album/" hreflang="ko">View all (in Korean)</a></p>
+    </div>
+    <ul class="gallery gallery-4" lang="ko">{latest}</ul>
+  </div>
+</section>
+
+<section class="visit" id="visit" aria-labelledby="visit-title">
+  <div class="wrap visit-inner">
+    <div class="visit-text">
+      <h2 class="sec-h" id="visit-title">Directions</h2>
+      <p class="visit-addr">{esc(ADDRESS_EN)}</p>
+      <p class="visit-tel">Office <a href="tel:{esc(TEL_EN_LINK)}">{esc(TEL_EN)}</a></p>
+      <p class="visit-near">Next to Jinjamcheon Stream, near Doan 2 Happy Housing.</p>
+      <p class="btn-row"><a class="btn btn-red" href="{GOOGLE_MAP}" target="_blank" rel="noopener">Google Maps</a><a class="btn btn-line" href="{NAVER_MAP}" target="_blank" rel="noopener">Naver Map</a><a class="btn btn-line" href="{KAKAO_MAP}" target="_blank" rel="noopener">Kakao Map</a></p>
+    </div>
+    <a class="visit-map" href="{GOOGLE_MAP}" target="_blank" rel="noopener"><img src="/assets/img/sub/map.png" alt="Map of Doan Sarang Church" width="756" height="500" loading="lazy"></a>
+  </div>
+</section>"""
+    page("/en/", "", body, active=None, body_class="is-home is-en")
+
+
+def build_intro_pages_en():
+    for p in PAGES_EN:
+        with open(os.path.join(ROOT, "_build", "pages_en", p["src"] + ".html"), encoding="utf-8") as fh:
+            inner = fh.read()
+        active = SECTION_OF_EN[p["path"]]
+        body = page_head(p["heading"], active, p["path"], p.get("tagline", "")) + f"""
+<section class="wrap sub-page sub-{esc(p['src'])}">
+{inner}</section>"""
+        page(p["path"], p["title"], body, active=active, body_class="is-en", description=p["desc"])
+
 
 def build_redirects():
     os.makedirs(os.path.join(ROOT, "index"), exist_ok=True)
@@ -627,7 +840,7 @@ def build_404():
 
 
 def build_sitemap():
-    urls = ["/"] + [p["path"] for p in DATA["image_pages"]] + ["/album/", "/story/"] + [f"/story/{x['id']}/" for x in DATA["story"]] + [f"/album/{p['id']}/" for p in DATA["posts"]]
+    urls = ["/"] + [p["path"] for p in DATA["image_pages"]] + ["/en/"] + [p["path"] for p in PAGES_EN] + ["/album/", "/story/"] + [f"/story/{x['id']}/" for x in DATA["story"]] + [f"/album/{p['id']}/" for p in DATA["posts"]]
     body = "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
@@ -639,6 +852,8 @@ if __name__ == "__main__":
     build_sitemap()
     build_home()
     build_intro_pages()
+    build_home_en()
+    build_intro_pages_en()
     build_album()
     build_story()
     build_redirects()

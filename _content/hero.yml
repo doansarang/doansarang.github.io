@@ -2,21 +2,26 @@
 slides:
   - image: /assets/img/home/hero-church-front.jpg
     alt: 도안사랑교회 건물과 십자가 탑
+    alt_en: The church building and cross tower
     position: center top
     phone: "35%"
   - image: /assets/img/home/hero-church-street.jpg
     alt: 길 건너에서 본 도안사랑교회 전경
+    alt_en: The church seen from across the street
     position: center bottom
     phone: "52%"
   - image: /assets/img/home/hero-sanctuary.jpg
     alt: 도안사랑교회 예배당 내부
+    alt_en: Inside the sanctuary
     position: center
     phone: "40%"
   - image: /assets/img/home/hero-sign.jpg
     alt: 도안사랑교회 건물의 간판
+    alt_en: The church sign
     position: center
     phone: "40%"
   - image: /assets/img/home/hero-flowers.jpg
     alt: 교회 마당의 꽃과 십자가 탑
+    alt_en: Flowers in the churchyard and the cross tower
     position: center
     phone: "47%"

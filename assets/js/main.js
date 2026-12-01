@@ -1,6 +1,7 @@
 // 도안사랑교회 홈페이지 스크립트: 모바일 메뉴, 앨범 사진 크게 보기
 (function () {
   var body = document.body;
+  var EN = document.documentElement.lang === 'en';
 
   // 모바일 메뉴 열고 닫기
   var openBtn = document.querySelector('.m-menu-btn');
@@ -121,7 +122,7 @@
     if (d < today) { ev.parentNode.removeChild(ev); return; }
     var left = Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
     var tag = ev.querySelector('.event-dday');
-    if (tag && left <= 30) { tag.textContent = left === 0 ? '오늘' : 'D-' + left; tag.hidden = false; }
+    if (tag && left <= 30) { tag.textContent = left === 0 ? (EN ? 'Today' : '오늘') : 'D-' + left; tag.hidden = false; }
   });
 
   // 사진 크게 보기 (앨범 사진, 행사 포스터)
@@ -133,8 +134,8 @@
   var box = document.createElement('div');
   box.className = 'lightbox';
   box.hidden = true;
-  box.innerHTML = '<span class="lb-count"></span><img alt=""><button class="lb-prev" aria-label="이전 사진">&#8249;</button>' +
-    '<button class="lb-next" aria-label="다음 사진">&#8250;</button><button class="lb-close" aria-label="닫기">&times;</button>';
+  box.innerHTML = '<span class="lb-count"></span><img alt=""><button class="lb-prev" aria-label="' + (EN ? 'Previous photo' : '이전 사진') + '">&#8249;</button>' +
+    '<button class="lb-next" aria-label="' + (EN ? 'Next photo' : '다음 사진') + '">&#8250;</button><button class="lb-close" aria-label="' + (EN ? 'Close' : '닫기') + '">&times;</button>';
   body.appendChild(box);
   var img = box.querySelector('img');
   var count = box.querySelector('.lb-count');

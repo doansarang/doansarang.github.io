@@ -156,6 +156,9 @@ content:
             label: 사진 설명 (예 교회 정면)
             type: string
           - name: position
-            label: 사진에서 꼭 보여야 할 쪽 (left, center, right 중 하나)
+            label: 사진에서 꼭 보여야 할 쪽 (left, center, right 중 하나, 위아래는 top, bottom을 덧붙임)
             type: string
             default: center
+          - name: phone
+            label: 휴대폰에서 가운데 올 지점 (0%는 왼쪽 끝, 100%는 오른쪽 끝, 비우면 위와 같음)
+            type: string

@@ -158,7 +158,10 @@ def load_hero():
             for w in str(s.get("position") or "center").split():
                 x = xs.get(w, x)
                 y = ys.get(w, y)
-            out.append({"image": resized(img, "large"), "alt": s.get("alt") or "", "x": f"{x} {y}"})
+            # phone: 휴대폰(세로 화면)에서 가운데로 올 지점. left/center/right 또는 0~100% 숫자. 비우면 position과 같다
+            ph = str(s.get("phone") or "").strip()
+            mx = ph if ph.endswith("%") else xs.get(ph, x)
+            out.append({"image": resized(img, "large"), "alt": s.get("alt") or "", "x": f"{x} {y}", "mx": mx})
     return out
 
 
@@ -424,15 +427,17 @@ def build_home():
 
     slides = DATA["hero"]
     photo = "".join(
-        f'<div class="hero-slide is-photo" aria-hidden="true" style="--photo:url({esc(s["image"])})"><img src="{esc(s["image"])}" alt="" '
-        f'style="object-position:{s["x"]}" loading="{"eager" if k == 0 else "lazy"}"></div>'
+        f'<div class="hero-slide is-photo" aria-hidden="true"><img src="{esc(s["image"])}" alt="" '
+        f'style="object-position:{s["x"]};--mx:{s["mx"]}" loading="{"eager" if k == 0 else "lazy"}"></div>'
         for k, s in enumerate(slides))
     dots = ""
     if slides:
         labels = ["교회 소개 화면"] + [s["alt"] or f"사진 {k + 1}" for k, s in enumerate(slides)]
         dots = ('<div class="wrap hero-dots-wrap"><div class="hero-dots" role="group" aria-label="첫 화면 넘기기">'
                 + "".join(f'<button type="button" class="hero-dot" aria-label="{esc(l)}"><span></span></button>' for l in labels)
-                + '</div><img class="hero-logo" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true" width="848" height="800"></div>')
+                + '</div><p class="hero-photo-actions"><a class="btn btn-light" href="#worship">예배시간 보기</a>'
+                + '<a class="btn btn-ghost" href="#visit">오시는 길</a></p>'
+                + '<img class="hero-logo" src="/assets/img/sub/mark-white.svg" alt="" aria-hidden="true" width="848" height="800"></div>')
     body = f"""<section class="hero{' has-slides' if slides else ''}">
   <div class="hero-slides"><div class="hero-slide is-plain is-active"></div>{photo}</div>
   <div class="wrap hero-inner">

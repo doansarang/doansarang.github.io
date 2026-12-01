@@ -19,7 +19,7 @@
   if (hero) {
     var slides = hero.querySelectorAll('.hero-slide');
     var dots = hero.querySelectorAll('.hero-dot');
-    var cur = 0, timer = null, held = false, INTERVAL = 6000;
+    var cur = 0, timer = null, held = false, INTERVAL = 7000;
     hero.style.setProperty('--hero-interval', INTERVAL / 1000 + 's');
     var go = function (n) {
       cur = (n + slides.length) % slides.length;

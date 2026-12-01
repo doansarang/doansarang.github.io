@@ -20,6 +20,7 @@
     var slides = hero.querySelectorAll('.hero-slide');
     var dots = hero.querySelectorAll('.hero-dot');
     var cur = 0, timer = null, held = false, INTERVAL = 7000;
+    var left = INTERVAL, since = 0;
     hero.style.setProperty('--hero-interval', INTERVAL / 1000 + 's');
     var go = function (n) {
       cur = (n + slides.length) % slides.length;
@@ -28,30 +29,41 @@
         if (dots[k]) { dots[k].classList.toggle('is-active', k === cur); dots[k].setAttribute('aria-pressed', k === cur ? 'true' : 'false'); }
       }
       hero.classList.toggle('on-photo', cur > 0);
+      left = INTERVAL;
       if (dots[cur]) { var s = dots[cur].firstChild; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
     };
-    var stop = function () { clearInterval(timer); timer = null; hero.classList.remove('is-playing'); };
+    // 막대가 차오르는 것과 넘어가는 시점을 하나의 시계로 맞춘다. 멈추면 막대도 그 자리에 멈추고, 다시 가면 남은 만큼만 이어서 찬다
     var play = function () {
-      if (timer || held) return;
+      if (timer || held || document.hidden) return;
       hero.classList.add('is-playing');
-      timer = setInterval(function () { go(cur + 1); }, INTERVAL);
+      hero.classList.remove('is-paused');
+      since = Date.now();
+      timer = setTimeout(function () { timer = null; go(cur + 1); play(); }, left);
     };
+    var pause = function () {
+      if (timer) { clearTimeout(timer); timer = null; left = Math.max(0, left - (Date.now() - since)); }
+      hero.classList.add('is-paused');
+    };
+    var jump = function (n) { var was = !!timer; pause(); go(n); if (was || !held) play(); };
     Array.prototype.forEach.call(dots, function (d, k) {
-      d.addEventListener('click', function () { stop(); go(k); play(); });
+      d.addEventListener('click', function () { jump(k); });
     });
-    // 마우스를 올리거나 키보드로 버튼에 머물 때만 멈춘다 (휴대폰에서 화면을 누르는 것은 멈춤이 아님)
-    var hold = function (on) { held = on; hero.classList.toggle('is-paused', on); if (on) stop(); else play(); };
-    hero.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold(true); });
-    hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hold(false); });
+    // 아래쪽 막대와 버튼 위에 마우스를 올리거나, 키보드로 그 안에 머물 때만 잠시 멈춘다
+    var bar = hero.querySelector('.hero-dots-wrap');
+    var hold = function (on) { held = on; if (on) pause(); else play(); };
+    if (bar) {
+      bar.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold(true); });
+      bar.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hold(false); });
+    }
     hero.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches(':focus-visible')) hold(true); });
-    hero.addEventListener('focusout', function () { if (held && !hero.matches(':hover')) hold(false); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
+    hero.addEventListener('focusout', function () { if (held && !(bar && bar.matches(':hover'))) hold(false); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else play(); });
     var x0 = null;
     hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     hero.addEventListener('touchend', function (e) {
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) { stop(); go(cur + (dx < 0 ? 1 : -1)); play(); }
+      if (Math.abs(dx) > 50) jump(cur + (dx < 0 ? 1 : -1));
     }, { passive: true });
     go(0); play();
   }

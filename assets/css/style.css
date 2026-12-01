@@ -180,32 +180,31 @@ cite { font-style: normal; }
   pointer-events: none;
 }
 
-/* 대문 슬라이드: 빨간 화면과 교회 사진이 번갈아 나온다 (_content/hero.yml) */
+/* 대문 슬라이드: 빨간 화면 다음에 교회 사진이 화면 가득 나온다 (_content/hero.yml) */
 .hero-slides { position: absolute; inset: 0; z-index: -2; }
-.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; overflow: hidden; }
 .hero-slide.is-active { opacity: 1; }
 .hero-slide.is-plain { background: var(--blood); }
-.hero-slide.is-photo { background: var(--blood); }
+.hero-slide.is-photo { background: #2a2a2a; }
 .hero-slide.is-photo img {
-  position: absolute; top: 0; right: 0; width: 64%; height: 100%;
+  position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%);
-          mask-image: linear-gradient(90deg, transparent 0, #000 42%);
   transform: scale(1.04);
   transition: transform 8s ease-out;
 }
+/* 아래쪽 넘기기 막대가 사진 위에서도 보이도록 바닥만 살짝 어둡게 */
 .hero-slide.is-photo::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(125, 7, 25, .55) 30%, rgba(125, 7, 25, .12) 100%);
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .38));
 }
 .hero-slide.is-active img { transform: scale(1); }
-.hero-mark { transition: opacity .8s ease; }
-.hero.on-photo .hero-mark { opacity: 0 !important; }
-.hero.on-photo .hero-inner { text-shadow: 0 1px 18px rgba(60, 0, 10, .35); }
+/* 사진이 나올 때는 글씨와 그림을 잠시 감춘다 */
+.hero-inner, .hero-mark { transition: opacity .7s ease, visibility .7s; }
+.hero.on-photo .hero-inner, .hero.on-photo .hero-mark { opacity: 0 !important; visibility: hidden; }
 .hero-dots-wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.4vw, 36px); }
 .hero-dots { display: flex; gap: 8px; }
 .hero-dot { width: 36px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
-.hero-dot span { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; position: relative; }
+.hero-dot span { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .45); overflow: hidden; position: relative; }
 .hero-dot span::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
 .hero-dot.is-active span::after { transform: scaleX(1); }
 .hero.is-playing .hero-dot.is-active span::after { animation: dotfill var(--hero-interval, 6s) linear both; }
@@ -214,15 +213,14 @@ cite { font-style: normal; }
 @keyframes dotfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .hero.has-slides .hero-inner { padding-bottom: clamp(84px, 11vw, 140px); }
 @media (max-width: 768px) {
-  /* 휴대폰: 세로로 긴 화면에 가로 사진을 꽉 채우면 사진 한 귀퉁이만 보이므로, 아래쪽에 사진 전체를 띠처럼 깐다 */
-  .hero-slide.is-photo img {
-    top: auto; bottom: 0; width: 100%; height: min(66vw, 70%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 38%);
-            mask-image: linear-gradient(180deg, transparent 0, #000 38%);
+  /* 휴대폰: 세로로 긴 화면이라 가로 사진을 꽉 채우면 교회가 잘린다.
+     사진은 가운데에 크게(좌우만 조금 잘림) 보여주고, 남는 위아래는 같은 사진을 흐리게 깔아 채운다 */
+  .hero-slide.is-photo::before {
+    content: ""; position: absolute; inset: -40px;
+    background: var(--photo) center / cover no-repeat;
+    filter: blur(22px) brightness(.62) saturate(1.1);
   }
-  .hero-slide.is-photo::after {
-    background: linear-gradient(180deg, rgba(125, 7, 25, .2) 0, rgba(125, 7, 25, .2) 40%, rgba(90, 4, 18, .5) 100%);
-  }
+  .hero-slide.is-photo img { top: 15%; height: 64%; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* 움직임 줄이기 설정: 확대 효과는 끄고 부드럽게 바뀌기만 한다 */

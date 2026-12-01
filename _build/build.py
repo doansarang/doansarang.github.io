@@ -147,13 +147,18 @@ def load_hero():
     if not os.path.exists(path):
         return []
     d = yaml.safe_load(open(path, encoding="utf-8")) or {}
-    pos = {"left": "0%", "center": "50%", "right": "100%", "왼쪽": "0%", "가운데": "50%", "오른쪽": "100%"}
+    # position: 사진에서 꼭 보여야 할 쪽. 좌우(left/center/right)와 위아래(top/bottom)를 함께 적을 수 있다. 예) center top
+    xs = {"left": "0%", "center": "50%", "right": "100%", "왼쪽": "0%", "가운데": "50%", "오른쪽": "100%"}
+    ys = {"top": "25%", "middle": "50%", "bottom": "75%", "위": "25%", "아래": "75%"}
     out = []
     for s in d.get("slides") or []:
         img = (_imgs(s.get("image")) or [None])[0]
         if img:
-            out.append({"image": resized(img, "large"), "alt": s.get("alt") or "",
-                        "x": pos.get(str(s.get("position") or "center"), "50%")})
+            x, y = "50%", "50%"
+            for w in str(s.get("position") or "center").split():
+                x = xs.get(w, x)
+                y = ys.get(w, y)
+            out.append({"image": resized(img, "large"), "alt": s.get("alt") or "", "x": f"{x} {y}"})
     return out
 
 
@@ -419,8 +424,8 @@ def build_home():
 
     slides = DATA["hero"]
     photo = "".join(
-        f'<div class="hero-slide is-photo" aria-hidden="true"><img src="{esc(s["image"])}" alt="" '
-        f'style="object-position:{s["x"]} 50%" loading="{"eager" if k == 0 else "lazy"}"></div>'
+        f'<div class="hero-slide is-photo" aria-hidden="true" style="--photo:url({esc(s["image"])})"><img src="{esc(s["image"])}" alt="" '
+        f'style="object-position:{s["x"]}" loading="{"eager" if k == 0 else "lazy"}"></div>'
         for k, s in enumerate(slides))
     dots = ""
     if slides:

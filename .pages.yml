@@ -136,6 +136,9 @@ content:
       - name: link
         label: 안내 글 주소 (선택, 예 /story/20261124-101600/)
         type: string
+      - name: snow
+        label: 포스터 위에 눈 내리기
+        type: boolean
 
   - name: hero
     label: 대문 사진

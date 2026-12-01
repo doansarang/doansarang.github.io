@@ -68,6 +68,52 @@
     go(0); play();
   }
 
+  // 행사 포스터 위에 눈 내리기 (행사 글에 snow: true 일 때). 포스터가 화면에 보일 때만 움직인다
+  var snows = document.querySelectorAll('canvas.snow');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (snows.length && !calm && window.requestAnimationFrame) {
+    Array.prototype.forEach.call(snows, function (cv) {
+      var ctx = cv.getContext('2d'), flakes = [], w = 0, h = 0, on = false, seen = true, last = 0;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var reset = function (f, anywhere) {
+        var z = Math.random();
+        f.x = Math.random() * w; f.y = anywhere ? Math.random() * h : -4;
+        f.r = 0.7 + z * 2; f.v = 12 + z * 30; f.s = Math.random() * 6.28; f.sw = 4 + Math.random() * 8; f.a = 0.4 + z * 0.5;
+        return f;
+      };
+      var size = function () {
+        var r = cv.getBoundingClientRect();
+        if (!r.width) return;
+        w = r.width; h = r.height;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        var n = Math.round(w * h / 2400);
+        while (flakes.length < n) flakes.push(reset({}, true));
+        flakes.length = n;
+      };
+      var tick = function (t) {
+        var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#fff';
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          f.y += f.v * dt; f.s += dt * 0.9;
+          if (f.y > h + 4) reset(f, false);
+          ctx.globalAlpha = f.a;
+          ctx.beginPath(); ctx.arc(f.x + Math.sin(f.s) * f.sw, f.y, f.r, 0, 6.283); ctx.fill();
+        }
+        if (on) requestAnimationFrame(tick); else last = 0;
+      };
+      var start = function () { if (!on) { on = true; requestAnimationFrame(tick); } };
+      size();
+      window.addEventListener('resize', size);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen && !document.hidden) start(); else on = false; }).observe(cv);
+      } else start();
+      document.addEventListener('visibilitychange', function () { if (document.hidden) on = false; else if (seen) start(); });
+    });
+  }
+
   // 대문 행사: 행사 날이 지나면 숨기고, 남은 날을 표시 (한국 시간 기준)
   var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
   Array.prototype.forEach.call(document.querySelectorAll('.event[data-date]'), function (ev) {

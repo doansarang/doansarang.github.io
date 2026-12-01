@@ -97,6 +97,7 @@ def load_events():
         out.append({"id": eid, "label": d.get("label") or "행사", "title": d.get("title") or "",
                     "lead": d.get("lead") or "", "date": _iso(d.get("date")), "when": d.get("when") or "",
                     "place": d.get("place") or "", "poster": poster, "link": d.get("link") or "",
+                    "snow": bool(d.get("snow")),
                     "people": [(x.get("role", ""), x.get("name", "")) for x in (d.get("people") or []) if x]})
     return sorted(out, key=lambda e: e["date"])
 
@@ -402,7 +403,7 @@ def event_block():
         lead = f'<p class="event-lead">{esc(ev["lead"])}</p>' if ev["lead"] else ""
         out.append(f"""<section class="event" data-date="{esc(ev['date'])}" aria-labelledby="event-{esc(ev['id'])}">
   <div class="wrap event-inner">
-    <a class="event-poster js-zoom" href="{esc(resized(ev['poster'], 'large'))}"><img src="{esc(small)}" alt="{esc(ev['label'])} 「{esc(ev['title'])}」 포스터"{dims}></a>
+    <a class="event-poster js-zoom" href="{esc(resized(ev['poster'], 'large'))}"><img src="{esc(small)}" alt="{esc(ev['label'])} 「{esc(ev['title'])}」 포스터"{dims}>{'<canvas class="snow" aria-hidden="true"></canvas>' if ev.get("snow") else ""}</a>
     <div class="event-text">
       <p class="event-tags"><span class="event-label">{esc(ev['label'])}</span><span class="event-dday" hidden></span></p>
       <h2 class="event-title" id="event-{esc(ev['id'])}">{esc(ev['title'])}</h2>

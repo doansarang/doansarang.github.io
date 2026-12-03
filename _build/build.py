@@ -584,7 +584,7 @@ def build_home():
       <dl class="m-groups">
         <div><dt>군선교</dt><dd>사랑하는 사람들(Loving People)</dd></div>
         <div><dt>해외선교</dt><dd>케냐, 르완다, 서아프리카</dd></div>
-        <div><dt>캠퍼스선교</dt><dd>카이스트, 충남대, 목원대, 디지스트</dd></div>
+        <div><dt>캠퍼스선교</dt><dd>카이스트, 디지스트, 충남대, 목원대</dd></div>
       </dl>
       <a class="text-link" href="/missionization/">선교지 자세히 보기</a>
     </div>
@@ -780,7 +780,7 @@ def build_home_en():
       <dl class="m-groups">
         <div><dt>Military</dt><dd>Loving People</dd></div>
         <div><dt>Overseas</dt><dd>Kenya, Rwanda, West Africa</dd></div>
-        <div><dt>Campus</dt><dd>KAIST, Chungnam National University, Mokwon University, DGIST</dd></div>
+        <div><dt>Campus</dt><dd>KAIST, DGIST, Chungnam National University, Mokwon University</dd></div>
       </dl>
       <a class="text-link" href="/en/missionization/">Learn about our mission fields</a>
     </div>

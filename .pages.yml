@@ -33,6 +33,7 @@ content:
         label: 사진 (본문 위에 크게 나옵니다)
         type: image
         options:
+          path: assets/img/uploads
           multiple:
             max: 20
       - name: body
@@ -68,6 +69,7 @@ content:
         label: 사진 (첫 사진이 목록의 대표 사진이 됩니다)
         type: image
         options:
+          path: assets/img/uploads
           multiple:
             max: 40
       - name: youtube

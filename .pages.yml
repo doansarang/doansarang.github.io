@@ -1,8 +1,8 @@
 # Pages CMS(글쓰기 관리 화면) 설정
 # 관리 화면: https://app.pagescms.org
 media:
-  input: assets/img/uploads
-  output: /assets/img/uploads
+  input: assets/img
+  output: /assets/img
   rename: random
   extensions: [jpg, jpeg, png, webp]
 

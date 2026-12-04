@@ -112,7 +112,8 @@ SIZES = {"large": (1600, False), "thumb": (700, True), "poster": (720, False)}
 
 
 def resized(src, kind):
-    if not Image or not src.startswith("/assets/img/uploads/"):
+    # 관리 화면 사진은 uploads/에 들어가지만, 사진 폴더 설정을 넓힌 뒤 assets/img/ 바로 아래로 올라간 사진도 줄인다.
+    if not Image or os.path.dirname(src) not in ("/assets/img/uploads", "/assets/img"):
         return src
     path = os.path.join(ROOT, src.lstrip("/"))
     if not os.path.exists(path):
@@ -671,14 +672,25 @@ def build_album():
         page(f"/album/{p['id']}/", p["title"], body, active=2, description=desc)
 
 
+STORY_PLACEHOLDER = "/assets/img/site/story-placeholder.jpg"  # 사진 없는 글: 붉은 바탕에 흰 교회 로고
+
+
+def story_thumb(x):
+    return resized(x["images"][0], "thumb") if x["images"] else STORY_PLACEHOLDER
+
+
 def build_story():
     stories = DATA["story"]
-    rows = "".join(
-        f'<li><a href="/story/{x["id"]}/"><span class="s-title">{esc(x["title"])}</span>'
-        f'<span class="s-date">{esc(x["date"])}</span></a></li>' for x in stories)
+    cards = "".join(f"""<li class="card">
+  <a href="/story/{x['id']}/">
+    <span class="thumb"><img src="{esc(story_thumb(x))}" alt="" loading="lazy" width="350" height="350"></span>
+    <span class="card-title">{esc(x['title'])}</span>
+    <span class="card-date">{esc(x['date'])}</span>
+  </a>
+</li>""" for x in stories)
     body = page_head("사랑이야기", 3, "/story/", "도안사랑교회 공동체의 이야기") + f"""
 <section class="wrap board">
-  <ul class="story-list">{rows}</ul>
+  <ul class="gallery">{cards}</ul>
 </section>"""
     page("/story/", "사랑이야기", body, active=3, description="도안사랑교회 이야기")
 

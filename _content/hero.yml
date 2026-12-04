@@ -1,27 +1,26 @@
-# 대문 첫 화면에 빨간 화면과 번갈아 나오는 사진
 slides:
   - image: /assets/img/home/hero-church-front.jpg
     alt: 도안사랑교회 건물과 십자가 탑
     alt_en: The church building and cross tower
     position: center top
-    phone: "35%"
-  - image: /assets/img/home/hero-church-street.jpg
-    alt: 길 건너에서 본 도안사랑교회 전경
-    alt_en: The church seen from across the street
-    position: center bottom
-    phone: "52%"
+    phone: 35%
+  - image: /assets/img/uploads/d15d64fa6dc2fe032f0e4187.jpeg
+    alt: 잔디 마당에서 본 도안사랑교회 건물
+    alt_en: The church building seen from the lawn
+    position: center
+    phone: 45%
   - image: /assets/img/home/hero-sanctuary.jpg
     alt: 도안사랑교회 예배당 내부
     alt_en: Inside the sanctuary
     position: center
-    phone: "40%"
-  - image: /assets/img/home/hero-sign.jpg
-    alt: 도안사랑교회 건물의 간판
-    alt_en: The church sign
+    phone: 40%
+  - image: /assets/img/uploads/7348debe7888f2d2c9754c86.jpeg
+    alt: 단풍이 물든 교회 카페와 마당
+    alt_en: The church cafe and garden in autumn
     position: center
-    phone: "40%"
+    phone: 40%
   - image: /assets/img/home/hero-flowers.jpg
     alt: 교회 마당의 꽃과 십자가 탑
     alt_en: Flowers in the churchyard and the cross tower
     position: center
-    phone: "47%"
+    phone: 47%
